@@ -1,5 +1,12 @@
-function [kep, mass, M] = ephAsteroids( time, id )%#codegen
+function kep = ephAsteroids(tt, ibody)
+kep = zeros(6, numel(tt)); t0  = date2mjd2000([2030 1 1 0 0 0]);
+for k = 1:numel(tt)
+    kep(:, k) = uAsteroids(t0 + tt(k)/86400, ibody)';
+end
+end
 
+
+function [kep, mass, M] = uAsteroids(time, id)%#codegen
 % ephAsteroids.m - Ephemerides of Asteroids considernig the data retrieved
 % from JPL data (See References) 
 %
@@ -134,14 +141,4 @@ d = -2.522e-2*H^5 + 3.2961*H^4 - 1.7249e2*H^3 + 4.5231e3*H^2 - 5.9509e4*H + 3.14
 % estimate mass from the density of 2 kg/dm3
 density = 2*1000; 
 mass = 4*pi/3*(0.5*d)^3*density;
-
-
-
-
-
-
-
-
-
-
-
+end

@@ -52,7 +52,7 @@ function  [kep,ksun] = uplanet(mjd2000, ibody)
 %       - Header and function name in accordance with guidlines.
 %
 %  CHANGELOG:
-%   28/12/06, Camilla Colombo: tidied up
+%   28/12/2006, Camilla Colombo: tidied up
 %   10/01/2007, REVISION, Matteo Ceriotti 
 %   03/05/2008, Camilla Colombo: Case 11 deleted.
 %   11/09/2008, Matteo Ceriotti, Camilla Colombo:

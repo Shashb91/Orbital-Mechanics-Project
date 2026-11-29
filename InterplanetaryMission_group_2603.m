@@ -1,15 +1,18 @@
-idAst = 21116; idMar = 4; idMer = 1;
+clear; close all; clc;
+thisDir = fileparts(mfilename('fullpath'));
+addpath(genpath(fullfile(thisDir, 'functions')));
+addpath(genpath(fullfile(thisDir, '..', 'lib'))); 
+
+Ast = struct(); Mar = struct(); Mer = struct();
+Ast.id = 21116; Mar.id = 4; Mer.id = 1;
 t = date2mjd2000([2030 1 1 0 0 0]);
-kepAst = ephAsteroids(t, idAst); 
+Ast.kep = ephAsteroids(t, Ast.id); 
 muSun = astroConstants(4);
-t_inter = [0 2*pi*sqrt(kepAst(1)^3/muSun)]; nPoints = 1000; 
-t = linspace(t_inter(1), t_inter(2), nPoints);
+Ast.T = 2*pi*sqrt(Ast.kep(1)^3/muSun); nPoints = 1000; 
+t_inter = linspace(0, Ast.T, nPoints); 
 
-[r0Ast, v0Ast] = Kep2Car(kepAst, muSun);
-[rMar, vMar] = Kep2Car(ephPlanets(t,idMar), muSun);
-[rMer, vMer] = Kep2Car(ephPlanets(t,idMer), muSun);
+[Ast.r, Ast.v] = Kep2Car(ephAsteroids(t_inter, Ast.id), muSun);
+[Mar.r, Mar.v] = Kep2Car(ephPlanets(t_inter,Mar.id), muSun);
+[Mer.r, Mer.v] = Kep2Car(ephPlanets(t_inter,Mer.id), muSun);
 
-orbitAsterorid = resOrbit(r0Ast, v0Ast, t_inter, muSun, nPoints);
-plotOrbit(orbitAsterorid.r);
-plotOrbit(rMar);
-plotOrbit(rMer);
+plotOrbit(Ast, Mar, Mer)
