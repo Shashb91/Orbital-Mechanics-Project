@@ -1,11 +1,3 @@
-function kep = ephPlanets(tt, ibody)
-kep = zeros(6, numel(tt)); t0  = date2mjd2000([2030 1 1 0 0 0]);
-for k = 1:numel(tt)
-    kep(:, k) = uplanet(t0 + tt(k)/86400, ibody)';
-end
-end
-
-
 function  [kep,ksun] = uplanet(mjd2000, ibody)
 % uplanet.m - Analytical ephemerides for planets
 %

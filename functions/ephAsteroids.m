@@ -1,12 +1,4 @@
-function kep = ephAsteroids(tt, ibody)
-kep = zeros(6, numel(tt)); t0  = date2mjd2000([2030 1 1 0 0 0]);
-for k = 1:numel(tt)
-    kep(:, k) = uAsteroids(t0 + tt(k)/86400, ibody)';
-end
-end
-
-
-function [kep, mass, M] = uAsteroids(time, id)%#codegen
+function [kep, mass, M] = ephAsteroids(time, id)%#codegen
 % ephAsteroids.m - Ephemerides of Asteroids considernig the data retrieved
 % from JPL data (See References) 
 %

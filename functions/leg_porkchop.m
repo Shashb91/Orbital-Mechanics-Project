@@ -27,9 +27,9 @@ dv_dep = NaN(M, N);
 dv_arr = NaN(M, N);
 
 for i = 1:N
-    [r1, v1] = body_state(id1, t_dep(i), mu_sun);
+    [r1, v1] = Kep2Car(ephemerides(t_dep(i),id1), mu_sun);
     for j = 1:M
-        [r2, v2] = body_state(id2, t_dep(i) + tof_days(j), mu_sun);
+        [r2, v2] = Kep2Car(ephemerides(t_dep(i) + tof_days(j), id2), mu_sun)
         [V1, V2, ok] = lambert_arc(r1, r2, tof_days(j)*86400, mu_sun);
         if ok
             dv_dep(j, i) = norm(V1 - v1);
