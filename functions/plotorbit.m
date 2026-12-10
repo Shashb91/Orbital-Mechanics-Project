@@ -1,4 +1,4 @@
-function plotOrbit(Ast, Mar, Mer, tt)
+function plotorbit(Ast, Mar, Mer, tt)
 if nargin <= 3 tt = 1; end
 textureImage = imread('SunTexture.jpg');
 au = astroConstants(2); 
@@ -9,7 +9,7 @@ XS = scale * XS * R_Sun;
 YS = scale * YS * R_Sun;
 ZS = scale * ZS * -R_Sun;
 
-figure()
+figure("Name","Orbit of the three bodies, during 1 period of " + int2str(Ast.id))
 surf(XS, YS, ZS, 'FaceColor', 'texturemap', 'CData', textureImage, ...
     'EdgeColor', 'none', "DisplayName","Sun");
 hold on

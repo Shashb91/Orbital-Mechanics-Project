@@ -1,4 +1,4 @@
-function [dv_dep, dv_arr] = leg_porkchop(id1, id2, t_dep, tof_days, mu_sun)
+function [dv_dep, dv_arr, vinf_m, vinf_p] = leg_porkchop(id1, id2, t_dep, tof_days, mu_sun)
 %LEG_PORKCHOP Departure/arrival cost maps of a single heliocentric leg
 %
 % PROTOTYPE:
@@ -23,18 +23,17 @@ function [dv_dep, dv_arr] = leg_porkchop(id1, id2, t_dep, tof_days, mu_sun)
 %   2026-11-27: First version
 
 N = numel(t_dep);  M = numel(tof_days);
-dv_dep = NaN(M, N);
-dv_arr = NaN(M, N);
+dv_dep = NaN(M, N);dv_arr = NaN(M, N);
+vinf_p = NaN(3, M, N); vinf_m = NaN(3, M, N);
 
 for i = 1:N
     [r1, v1] = Kep2Car(ephemerides(t_dep(i),id1), mu_sun);
     for j = 1:M
-        [r2, v2] = Kep2Car(ephemerides(t_dep(i) + tof_days(j), id2), mu_sun)
+        [r2, v2] = Kep2Car(ephemerides(t_dep(i) + tof_days(j), id2), mu_sun);
         [V1, V2, ok] = lambert_arc(r1, r2, tof_days(j)*86400, mu_sun);
         if ok
-            dv_dep(j, i) = norm(V1 - v1);
-            dv_arr(j, i) = norm(v2 - V2);
+            dv_dep(j, i) = norm(V1 - v1);dv_arr(j, i) = norm(v2 - V2);
+            vinf_m(:, j, i) = V2 - v2; vinf_p(:, j, i) = V1 - v1;
         end
     end
-end
 end

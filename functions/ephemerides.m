@@ -1,12 +1,11 @@
-function kep = ephemerides(tt, id)
-% tt [1xNt] time since 2030-01-01 [s]; id <= 9 planet, > 9 asteroid
-t0  = date2mjd2000([2030 1 1 0 0 0]);
-kep = zeros(6, numel(tt));
-for k = 1:numel(tt)
+function kep = ephemerides(t_days, id)
+% t_days [1xNt] epochs [MJD2000 days]; id <= 9 planet, > 9 asteroid
+kep = zeros(6, numel(t_days));
+for k = 1:numel(t_days)
     if id <= 9
-        kep(:, k) = uplanet(t0 + tt(k)/86400, id)';
+        kep(:, k) = uplanet(t_days(k), id)';
     else
-        kep(:, k) = ephAsteroids(t0 + tt(k)/86400, id)';
+        kep(:, k) = ephAsteroids(t_days(k), id)';
     end
 end
 end
