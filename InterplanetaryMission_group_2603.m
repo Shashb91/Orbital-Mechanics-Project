@@ -22,7 +22,7 @@ t_inter = t0 + linspace(0, Ast.T, nPoints);     % [MJD2000 days], Ast.T in days
 
 date = [2030 5 1 0 0 0];
 idx = date2idx(date, t_inter);
-plotorbit(Ast, Mar, Mer, idx);
+plot_orbit(Ast, Mar, Mer, idx);
 
 %% Resolution
 % Synodic Periods
@@ -48,9 +48,9 @@ Time1.tdep2_vec = Time1.tdep1_vec(1) + min(Time1.tof1_vec) : step_dep : Time1.td
 [Velocity1.dep1, Velocity1.arr1, Velocity1.vinf_m, ~] = leg_porkchop(Ast.id, Mar.id, Time1.tdep1_vec, Time1.tof1_vec, muSun);
 [Velocity1.dep2, Velocity1.arr2, ~, Velocity1.vinf_p] = leg_porkchop(Mar.id, Mer.id, Time1.tdep2_vec, Time1.tof2_vec, muSun);
 
-plotporkchop(Time1, Velocity1)
+plot_porkchop(Time1, Velocity1)
 
-[Time1, Velocity1, idx_best1] = missiondate(Time1, Velocity1, Mar); %coarse mission date
+[Time1, Velocity1, idx_best1] = mission_date(Time1, Velocity1, Mar); %coarse mission date
 
 %second iteration
 Time2 = refine_time(Time1, 1); %refinement
@@ -58,7 +58,7 @@ Time2 = refine_time(Time1, 1); %refinement
 [Velocity2.dep1, Velocity2.arr1, Velocity2.vinf_m, ~] = leg_porkchop(Ast.id, Mar.id, Time2.tdep1_vec, Time2.tof1_vec, muSun);
 [Velocity2.dep2, Velocity2.arr2, ~, Velocity2.vinf_p] = leg_porkchop(Mar.id, Mer.id, Time2.tdep2_vec, Time2.tof2_vec, muSun);
 
-[Time2, Velocity2, idx_best2] = missiondate(Time2, Velocity2, Mar); %more precise
+[Time2, Velocity2, idx_best2] = mission_date(Time2, Velocity2, Mar); %more precise
 
 %third iteration
 Time3 = refine_time(Time2, 0.1); %refinement
@@ -66,9 +66,12 @@ Time3 = refine_time(Time2, 0.1); %refinement
 [Velocity3.dep1, Velocity3.arr1, Velocity3.vinf_m, ~] = leg_porkchop(Ast.id, Mar.id, Time3.tdep1_vec, Time3.tof1_vec, muSun);
 [Velocity3.dep2, Velocity3.arr2, ~, Velocity3.vinf_p] = leg_porkchop(Mar.id, Mer.id, Time3.tdep2_vec, Time3.tof2_vec, muSun);
 
-[Time3, Velocity3, idx_best3, rp] = missiondate(Time3, Velocity3, Mar); %more more precise
+[Time3, Velocity3, idx_best3, rp] = mission_date(Time3, Velocity3, Mar); %more more precise
 
 fmt = 'dd/MM/yyyy hh:mm';
 fprintf('Departure : %s\n', datetime(mjd20002date(Time3.dep),'Format', fmt));
 fprintf('Flyby     : %s\n', datetime(mjd20002date(Time3.fb),'Format', fmt));
 fprintf('Arrival   : %s\n', datetime(mjd20002date(Time3.arr),'Format', fmt));
+
+plot_porkchop(Time3, Velocity3)
+

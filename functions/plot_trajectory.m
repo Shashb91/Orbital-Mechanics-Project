@@ -1,5 +1,6 @@
-function plotorbit(Ast, Mar, Mer, tt)
-if nargin <= 3 tt = 1; end
+function plot_trajectory(Ast, Mar, Mer, Time, Velocity)
+
+
 textureImage = imread('SunTexture.jpg');
 au = astroConstants(2); 
 scale = 50;
@@ -34,4 +35,11 @@ xlabel('X [in AU]'); ylabel('Y [in AU]'); zlabel('Z [in AU]');
 title('Mission Evolution during one Asteorid Orbit');
 axis equal;
 grid on;
+end
+
+
+
+
+
+
 end

@@ -1,4 +1,4 @@
-function [Time, Velocity, idx_best, rp] = missiondate(Time, Velocity, Mar)
+function [Time, Velocity, idx_best, rp] = mission_date(Time, Velocity, Mar)
 %Add to Time and Velocity struct the optimum dates and velocities
 R_Mars = astroConstants(24); muSun = astroConstants(4);
 rp_min = R_Mars + 200;

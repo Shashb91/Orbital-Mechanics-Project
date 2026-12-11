@@ -1,4 +1,4 @@
-function plotporkchop(Time, Velocity)
+function plot_porkchop(Time, Velocity)
 %+20 in clim for readability of the minimum
 %Leg 1
 x1 = datenum(2000,1,1,0,0,0) + Time.tdep1_vec;
