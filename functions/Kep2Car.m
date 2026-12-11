@@ -2,8 +2,8 @@ function [r, v] = Kep2Car(varargin)
 %KEP2CAR Keplerian elements -> Cartesian state
 %
 % PROTOTYPE:
-%   [r, v] = kep2car(kep, mu)                    % kep [6xN] (or 6x1 / 1x6)
-%   [r, v] = kep2car(a, e, i, OM, om, th, mu)    % scalar form (still supported)
+%   [r, v] = Kep2Car(kep, mu)                    % kep [6xN] (or 6x1 / 1x6)
+%   [r, v] = Kep2Car(a, e, i, OM, om, th, mu)    % scalar form
 %
 % INPUT:
 %   kep [6xN] Keplerian elements, one column per epoch:

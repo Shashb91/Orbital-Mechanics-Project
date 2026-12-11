@@ -2,7 +2,7 @@ function [dv_dep, dv_arr, vinf_m, vinf_p] = leg_porkchop(id1, id2, t_dep, tof_da
 %LEG_PORKCHOP Departure/arrival cost maps of a single heliocentric leg
 %
 % PROTOTYPE:
-%   [dv_dep, dv_arr] = leg_porkchop(id1, id2, t_dep, tof_days, mu_sun)
+%   [dv_dep, dv_arr, vinf_m, vinf_p] = leg_porkchop(id1, id2, t_dep, tof_days, mu_sun)
 %
 % INPUT:
 %   id1, id2  [1]    Departure / arrival body IDs (see body_state)
@@ -11,10 +11,13 @@ function [dv_dep, dv_arr, vinf_m, vinf_p] = leg_porkchop(id1, id2, t_dep, tof_da
 %   mu_sun    [1]    Sun gravitational parameter              [km^3/s^2]
 %
 % OUTPUT:
-%   dv_dep [MxN] |V_arc(t_dep) - v_body1| = v_inf at departure  [km/s]
-%   dv_arr [MxN] |v_body2 - V_arc(t_arr)| = v_inf at arrival    [km/s]
-%                (rows: time of flight, columns: departure epoch; NaN if
-%                 Lambert did not converge)
+%      dv_dep [MxN] |V_arc(t_dep) - v_body1| = v_inf at departure  [km/s]
+%      dv_arr [MxN] |v_body2 - V_arc(t_arr)| = v_inf at arrival    [km/s]
+%                   (rows: time of flight, columns: departure epoch; NaN if
+%                    Lambert did not converge)
+%      vinf_m [3xMxN] V_arc(t_arr) - v_body2, v_inf vector at arrival   [km/s]
+%      vinf_p [3xMxN] V_arc(t_dep) - v_body1, v_inf vector at departure [km/s]
+%                     (heliocentric ecliptic J2000 components)
 %
 % CONTRIBUTORS:
 %   Group 2603
@@ -36,4 +39,5 @@ for i = 1:N
             vinf_m(:, j, i) = V2 - v2; vinf_p(:, j, i) = V1 - v1;
         end
     end
+end
 end
