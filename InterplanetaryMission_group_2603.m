@@ -32,9 +32,9 @@ T_syn1 = synodic(Ast.T, Mar.T); % Asteroid - Mars
 n_syn = 2; % synodic periods to scan
 step_dep = 10; % [days]
 
-Hohmann_T = @(r1,r2) pi*sqrt(((r1+r2)/2)^3/muSun);
+Hohmann_T = @(r1,r2) pi*sqrt(((r1+r2)/2)^3/muSun)/86400;
 
-T1 = Hohmann_T(Ast.kep(1)*(1-Ast.kep(2)), Mar.kep(1)*(1+Mar.kep(2))); T2 = Hohmann_T(Mer.kep(1)*(1-Mer.kep(2)), Mar.kep(1)*(1+Mar.kep(2))) %TODO
+T1 = Hohmann_T(Ast.kep(1), Mar.kep(1)); T2 = Hohmann_T(Mer.kep(1), Mar.kep(1));
 tof1_vec  = round(0.3*T1) : step_dep : round(1.5*T1);
 tof2_vec  = round(0.3*T2) : step_dep : round(3*T2);
 
@@ -47,8 +47,7 @@ tdep2_vec = tdep1_vec(1) + min(tof1_vec) : step_dep : tdep1_vec(end) + max(tof1_
 
 %+20 in clim for readability of the minimum
 %Leg 1
-v_range = 1.25;
-x1 = datenum(2000,1,1) + tdep1_vec;
+x1 = datenum(2000,1,1,0,0,0) + tdep1_vec;
 
 figure('Name','Leg 1');
 subplot(2,1,1);
@@ -59,12 +58,12 @@ title('Leg 1: \Delta v_{dep} at asteroid [km/s]'); ylabel('ToF [days]');
 subplot(2,1,2);
 contourf(x1, tof1_vec, dv_arr1, 30, 'LineColor','none');
 datetick('x', 'dd mmm yyyy', 'keeplimits');xtickangle(30);
-clim([min(dv_arr1(:)), max(dv_arr1(:)) + 20]);colorbar;
+clim([min(dv_arr1(:)), min(dv_arr1(:)) + 20]);colorbar;
 title('Leg 1: v_\infty^- at Mars [km/s]'); ylabel('ToF [days]');
 xlabel('Departure date');
 
 %Leg 2
-x2 = datenum(2000,1,1) + tdep2_vec;
+x2 = datenum(2000,1,1,0,0,0) + tdep2_vec;
 
 figure('Name','Leg 2');
 subplot(2,1,1);
@@ -108,7 +107,7 @@ for i = 1:numel(tdep1_vec)
     end
 end
 
-i = idx_best(1); j = idx_best(2); k = idx_best(3); m = i + j - 1;
+i = idx_best(1); j = idx_best(2); k = idx_best(3);
 t_dep = tdep1_vec(i);
 t_fb = t_dep + tof1_vec(j);
 t_arr = t_fb  + tof2_vec(k);
