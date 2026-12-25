@@ -48,14 +48,19 @@ cBlue = [0.12 0.47 0.71];   cOrange = [1 0.50 0.05];
 cRed  = [0.84 0.15 0.16];   cGreen  = [0.17 0.63 0.17];
 FS = 12;                                      % font size
 
-%% Porkchop plots of the two legs
+%% 1) Porkchop plots of the two legs
+% Leg 1: only the departure cost is paid, because the arrival at Mars is a
+% flyby. Leg 2: only the arrival cost is paid, for the same reason.
+% The time of flight is used on the y axis, so all the points are valid.
+
+% Synodic period asteroid - Mars [days]
 kA = ephAsteroids(tdep, IDast);
 kM = uplanet(tga, IDmars);
 TA = 2*pi * sqrt(kA(1)^3 / muSun) / 86400;
 TM = 2*pi * sqrt(kM(1)^3 / muSun) / 86400;
 Tsyn = TA * TM / abs(TA - TM);
 
-t1   = 10957.5 : 15 : 10957.5 + 2*Tsyn;
+t1   = 10957.5 : 15 : 10957.5 + 2*Tsyn;       % departure window (from 2030 Jan 01)
 tof1 = 100 : 10 : 1100;
 DV1  = NaN(numel(tof1), numel(t1));
 for i = 1:numel(t1)
@@ -91,7 +96,7 @@ title(ax2, 'Mars - Mercury, \Deltav_{arr} [km/s]')
 
 exportgraphics(f1, fullfile(figDir, 'cost_plots.pdf'), 'ContentType', 'vector')
 
-%% Heliocentric trajectory (ecliptic plane)
+%% 2) Heliocentric trajectory (ecliptic plane)
 
 [r1, ~,  kep1] = state_ast(tdep, IDast, muSun);
 [r2, v2, kep2] = state_pl(tga,  IDmars, muSun);
@@ -128,7 +133,7 @@ legend(ax, {'Asteroid 21116 orbit', 'Mars orbit', 'Mercury orbit', 'Leg 1', 'Leg
 
 exportgraphics(f2, fullfile(figDir, 'heliocentric.pdf'), 'ContentType', 'vector')
 
-%% Flyby hyperbola (perifocal frame)
+%% 3) Flyby hyperbola (perifocal frame)
 
 [~, ~, ~, ~, rp, flag] = ga_interplanetary(tdep, tga, mup, IDast, IDmars, 0, 1, 0, tarr, IDmerc, 1, 0, Rp, h_atm);
 if flag ~= 0
@@ -155,7 +160,7 @@ exportgraphics(f3, fullfile(figDir, 'flyby.pdf'), 'ContentType', 'vector')
 
 end
 
-% Auxiliary functions
+%% ------------------------------------------------------------------------
 function porkchop(ax, x, y, DV, levels, FS)
 % Filled contour of DV [km/s]; the last colour also covers the higher values
 contourf(ax, x, y, DV, levels, 'LineStyle', 'none')
