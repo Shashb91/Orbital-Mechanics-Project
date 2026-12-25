@@ -1,61 +1,57 @@
-function [r, v] = Kep2Car(varargin)
-%KEP2CAR Keplerian elements -> Cartesian state
-%
-% PROTOTYPE:
-%   [r, v] = Kep2Car(kep, mu)                    % kep [6xN] (or 6x1 / 1x6)
-%   [r, v] = Kep2Car(a, e, i, OM, om, th, mu)    % scalar form
+function [s] = kep2car (a, e, i, OM, om, theta, mu)
+
+% Function to convert Keplerian elements into Cartesian state vector
+% 
+% PROTOTYPE
+%   [s] = kep2car (a, e, i, OM, om, theta, mu)
 %
 % INPUT:
-%   kep [6xN] Keplerian elements, one column per epoch:
-%             [a; e; i; OM; om; th]               [km, -, rad, rad, rad, rad]
-%             A single 1x6 row vector is also accepted.
-%   mu  [1]   Gravitational parameter of the primary  [km^3/s^2]
+%   a       [1]           Semi-major axis [km]
+%   e       [1]           Eccentricity [-]
+%   i       [1]           Inclination angle [rad]
+%   OM      [1]           Right ascension of the ascending node angle [rad]
+%   om      [1]           Argument of pericentre angle [rad]
+%   theta   [1]           True anomaly angle [rad]
+%   mu      [1]           Gravitational parameter of the primary [km^3/s^2]
 %
 % OUTPUT:
-%   r   [3xN] Position vectors (one column per epoch) [km]
-%   v   [3xN] Velocity vectors                        [km/s]
+%   s       [6x1]         State of the body (rx, ry, rz, vx, vy, vz) [km, km/s]
 %
 % CONTRIBUTORS:
-%   Shashankan BALASSOUPRAMANIANE
+% Group 2603
 %
+% Version
+% 20 - 12 - 2026: First version
 
-% ---- Parse inputs --------------------------------------------------------
-if nargin == 7
-    kep = [varargin{1:6}];
-    kep = kep(:);
-    mu  = varargin{7};
-elseif nargin == 2
-    kep = varargin{1};
-    mu  = varargin{2};
-    if size(kep, 1) ~= 6
-        if size(kep, 2) == 6 && size(kep, 1) == 1
-            kep = kep(:);              % single 1x6 row -> 6x1
-        else
-            error('kep2car: kep must be 6xN (one column per epoch).');
-        end
-    end
-else
-    error('kep2car: use kep2car(kep, mu) or kep2car(a, e, i, OM, om, th, mu).');
-end
 
-a  = kep(1, :);  e  = kep(2, :);  i  = kep(3, :);
-OM = kep(4, :);  om = kep(5, :);  th = kep(6, :);
+% Rotations matrix  (from ECIEq reference frame to perifocal frame) 
+R_OM = [cos(OM),sin(OM),0;...
+    -sin(OM),cos(OM),0;...
+    0, 0, 1];
 
-% ---- Perifocal state -----------------------------------------------------
-p = a .* (1 - e.^2);
-rmag = p ./ (1 + e .* cos(th));
-rP = rmag .* cos(th);   rQ = rmag .* sin(th);
-k  = sqrt(mu ./ p);
-vP = -k .* sin(th);     vQ = k .* (e + cos(th));
+R_j = [1,0,0;...
+    0,cos(i),sin(i);...
+    0, -sin(i),cos(i)];
 
-cO = cos(OM); sO = sin(OM); ci = cos(i); si = sin(i); cw = cos(om); sw = sin(om);
-P = [ cO.*cw - sO.*sw.*ci;
-    sO.*cw + cO.*sw.*ci;
-    sw.*si ];
-Q = [-cO.*sw - sO.*cw.*ci;
-    -sO.*sw + cO.*cw.*ci;
-    cw.*si ];
+R_w = [cos(om),sin(om),0;...
+    -sin(om),cos(om),0;...
+    0, 0, 1];
 
-r = P .* rP + Q .* rQ;
-v = P .* vP + Q .* vQ;
+% Total matrix
+R_trasf = R_w * R_j * R_OM;
+
+% Position and velocity in the perifocal reference frame
+P = a*(1 - e^2);                                               % Semilatus rectum
+R = P/(1 + e*cos(theta));                                      % Modulus of position vector 
+r_p = [R * cos(theta); R * sin(theta); 0];                     % Position vector in the perifocal reference frame
+v_p = [-sqrt(mu/P)*sin(theta); sqrt(mu/P)*(e+cos(theta)); 0];  % Velocity vector in the perifocal reference frame
+
+
+% Position and velocity in the celestial reference frame
+rr = R_trasf' * r_p;   % I transpose the matrix because I pass from perifocal 
+% frame to ECIEq reference frame)
+vv = R_trasf' * v_p;
+
+s = [rr;vv];
+
 end
